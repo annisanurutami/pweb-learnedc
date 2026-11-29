@@ -1,0 +1,9 @@
+/* Tambahan kecil untuk versi Laravel */
+.logout-dialog-confirm { cursor: pointer; }
+.logout-dialog-actions form { margin: 0; display: inline; }
+.role-choice-list { display: grid; gap: 12px; margin: 18px 0 8px; }
+.role-choice-list form { margin: 0; }
+.role-choice-list button { width: 100%; }
+.setup-note { font-size: 12px; color: #705c80; margin: 0 0 12px; text-align: center; }
+.check-inline { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.table-wrap td form { margin: 0; }
