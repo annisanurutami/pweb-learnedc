@@ -9,11 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('admin', function (Blueprint $table) {
-            $table->integer('admin_id', true)->primary();
+            $table->id('admin_id');
             $table->string('nama_admin', 100);
             $table->string('username', 50)->unique();
-            $table->string('password', 255);
+            $table->string('password');
             $table->string('email', 100)->nullable();
+            $table->string('foto_profil')->nullable();
+            $table->timestamps();
         });
     }
 

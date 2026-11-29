@@ -9,14 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('prestasi_murid', function (Blueprint $table) {
-            $table->integer('prestasi_id', true)->primary();
-            $table->integer('siswa_id');
+            $table->id('prestasi_id');
+            $table->foreignId('siswa_id')->constrained('siswa', 'siswa_id')->cascadeOnDelete()->cascadeOnUpdate();
             $table->string('nama_prestasi', 150);
             $table->enum('tingkat', ['Sekolah', 'Kota', 'Provinsi', 'Nasional']);
             $table->date('tanggal');
-            $table->index('siswa_id');
-            $table->foreign('siswa_id')->references('siswa_id')->on('siswa')
-                ->cascadeOnDelete()->cascadeOnUpdate();
+            $table->timestamps();
         });
     }
 

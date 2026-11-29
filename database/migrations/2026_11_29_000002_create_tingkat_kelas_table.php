@@ -9,9 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tingkat_kelas', function (Blueprint $table) {
-            $table->integer('tingkat_kelas_id', true)->primary();
+            $table->id('tingkat_kelas_id');
             $table->string('nama_tingkat', 30)->unique();
-            $table->integer('urutan');
+            $table->unsignedInteger('urutan');
+            $table->timestamps();
         });
     }
 

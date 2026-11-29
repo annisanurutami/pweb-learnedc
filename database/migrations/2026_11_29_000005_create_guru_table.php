@@ -9,15 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('guru', function (Blueprint $table) {
-            $table->integer('guru_id', true)->primary();
+            $table->id('guru_id');
             $table->string('nip', 20)->unique();
             $table->string('nama_guru', 100);
             $table->string('username', 50)->unique();
-            $table->string('password', 255);
+            $table->string('password');
             $table->string('email', 100)->nullable();
-            $table->string('no_hp', 15)->nullable();
-            $table->set('peran', ['Petugas Perpustakaan', 'Guru Mapel', 'Guru Piket', 'Wali Kelas'])
-                ->default('Guru Mapel');
+            $table->string('no_hp', 20)->nullable();
+            $table->string('foto_profil')->nullable();
+            $table->timestamps();
         });
     }
 

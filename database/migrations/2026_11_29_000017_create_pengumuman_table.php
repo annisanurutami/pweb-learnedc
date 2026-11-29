@@ -9,15 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pengumuman', function (Blueprint $table) {
-            $table->integer('pengumuman_id', true)->primary();
+            $table->id('pengumuman_id');
             $table->string('judul', 150);
             $table->text('isi_pengumuman');
             $table->enum('audiens', ['Semua', 'Guru'])->default('Semua');
-            $table->dateTime('tanggal_post')->nullable()->useCurrent();
-            $table->integer('admin_id')->nullable();
-            $table->index('admin_id');
-            $table->foreign('admin_id')->references('admin_id')->on('admin')
-                ->nullOnDelete()->cascadeOnUpdate();
+            $table->timestamp('tanggal_post')->useCurrent();
+            $table->foreignId('admin_id')->nullable()->constrained('admin', 'admin_id')->nullOnDelete()->cascadeOnUpdate();
+            $table->timestamps();
         });
     }
 

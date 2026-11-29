@@ -9,10 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tahun_ajaran', function (Blueprint $table) {
-            $table->integer('tahun_ajaran_id', true)->primary();
+            $table->id('tahun_ajaran_id');
             $table->string('tahun_ajaran', 10);
             $table->enum('semester', ['Ganjil', 'Genap']);
-            $table->boolean('status_aktif')->nullable()->default(true);
+            $table->boolean('status_aktif')->default(false);
+            $table->timestamps();
+
             $table->unique(['tahun_ajaran', 'semester'], 'uniq_tahun_ajaran_semester');
         });
     }

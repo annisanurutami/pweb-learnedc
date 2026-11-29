@@ -9,12 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('jadwal_piket_murid', function (Blueprint $table) {
-            $table->integer('piket_murid_id', true)->primary();
-            $table->integer('siswa_id');
+            $table->id('piket_murid_id');
+            $table->foreignId('siswa_id')->constrained('siswa', 'siswa_id')->cascadeOnDelete()->cascadeOnUpdate();
             $table->enum('hari', ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']);
-            $table->index('siswa_id');
-            $table->foreign('siswa_id')->references('siswa_id')->on('siswa')
-                ->cascadeOnDelete()->cascadeOnUpdate();
+            $table->timestamps();
+
+            $table->unique(['siswa_id', 'hari'], 'uniq_piket_murid_siswa_hari');
         });
     }
 
