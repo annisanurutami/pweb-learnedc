@@ -1,100 +1,96 @@
 <?php
 
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Session\Middleware\StartSession;
+use App\Http\Controllers\Admin\GuruController;
+use App\Http\Controllers\Admin\JadwalController;
+use App\Http\Controllers\Admin\JenisPelanggaranController;
+use App\Http\Controllers\Admin\JurusanController;
+use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\MapelController;
+use App\Http\Controllers\Admin\PengumumanController;
+use App\Http\Controllers\Admin\PiketGuruController;
+use App\Http\Controllers\Admin\SiswaController;
+use App\Http\Controllers\Admin\TingkatController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\Guru\NilaiController;
+use App\Http\Controllers\Guru\PelanggaranController;
+use App\Http\Controllers\Guru\PiketKelasController;
+use App\Http\Controllers\Guru\PresensiController;
+use App\Http\Controllers\Guru\PrestasiController;
+use App\Http\Controllers\PeranController;
+use App\Http\Controllers\PiketController;
+use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\Siswa\PortalSiswaController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-Route::view('/', 'learnedc.pages.login')
-    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
-    ->name('home');
+/*
+| 1-2. Halaman awal mengarahkan pengguna ke aplikasi; sesi diperiksa oleh middleware "akun".
+|      Belum login -> halaman Login; sudah login -> dashboard.
+*/
+Route::get('/', fn () => redirect()->route('beranda'));
 
-Route::view('/learnedc', 'learnedc.pages.login')
-    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
-    ->name('learnedc.login');
-Route::view('/learnedc/setup-admin', 'learnedc.pages.setup-admin')
-    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
-    ->name('learnedc.setup');
+// 3-6. Kesiapan database, Setup Admin Utama, dan Login.
+Route::get('/login', [AuthController::class, 'tampilLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'masuk'])->name('login.proses');
+Route::post('/setup-admin', [AuthController::class, 'setupAdmin'])->name('setup.admin');
 
-Route::get('/learnedc/{role}/{page?}', function (string $role, ?string $page = null) {
-    $rolePages = [
-        'admin' => [
-            'label' => 'Admin Utama',
-            'pages' => [
-                'home' => ['view' => 'home-admin', 'label' => 'Ringkasan', 'icon' => 'fa-house'],
-                'guru' => ['view' => 'teachers', 'label' => 'Data Guru', 'icon' => 'fa-chalkboard-user'],
-                'siswa' => ['view' => 'students', 'label' => 'Data Siswa', 'icon' => 'fa-user-graduate'],
-                'kelas' => ['view' => 'classes', 'label' => 'Kelas', 'icon' => 'fa-people-roof'],
-                'mapel' => ['view' => 'subjects', 'label' => 'Mata Pelajaran', 'icon' => 'fa-book-open'],
-                'tingkat' => ['view' => 'grade-levels', 'label' => 'Tingkat Kelas', 'icon' => 'fa-layer-group'],
-                'jadwal' => ['view' => 'schedule', 'label' => 'Jadwal KBM', 'icon' => 'fa-calendar-days'],
-                'piket' => ['view' => 'duties', 'label' => 'Jadwal Piket', 'icon' => 'fa-clipboard-check'],
-                'pengumuman' => ['view' => 'announcements', 'label' => 'Pengumuman', 'icon' => 'fa-bullhorn'],
-                'jenis-pelanggaran' => ['view' => 'violation-types', 'label' => 'Jenis Pelanggaran', 'icon' => 'fa-list-check'],
-                'pengaturan' => ['view' => 'profile', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
-            ],
-        ],
-        'guru-mapel' => [
-            'label' => 'Guru Mata Pelajaran',
-            'pages' => [
-                'home' => ['view' => 'home-guru-mapel', 'label' => 'Ringkasan', 'icon' => 'fa-house'],
-                'jadwal' => ['view' => 'schedule', 'label' => 'Jadwal Mengajar', 'icon' => 'fa-calendar-check'],
-                'presensi' => ['view' => 'attendance', 'label' => 'Presensi Siswa', 'icon' => 'fa-clipboard-user'],
-                'nilai' => ['view' => 'scores', 'label' => 'Input Nilai', 'icon' => 'fa-square-poll-vertical'],
-                'piket' => ['view' => 'duties', 'label' => 'Jadwal Piket Guru', 'icon' => 'fa-clipboard-check'],
-                'pengaturan' => ['view' => 'profile', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
-            ],
-        ],
-        'guru-piket' => [
-            'label' => 'Guru Piket',
-            'pages' => [
-                'home' => ['view' => 'home-guru-piket', 'label' => 'Ringkasan', 'icon' => 'fa-house'],
-                'piket' => ['view' => 'duties', 'label' => 'Jadwal Piket', 'icon' => 'fa-clipboard-check'],
-                'pelanggaran' => ['view' => 'teacher-violations', 'label' => 'Catatan Ketertiban', 'icon' => 'fa-triangle-exclamation'],
-                'pengaturan' => ['view' => 'profile', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
-            ],
-        ],
-        'wali-kelas' => [
-            'label' => 'Wali Kelas',
-            'pages' => [
-                'home' => ['view' => 'home-wali-kelas', 'label' => 'Ringkasan', 'icon' => 'fa-house'],
-                'kelas' => ['view' => 'classes', 'label' => 'Data Kelas', 'icon' => 'fa-people-roof'],
-                'presensi' => ['view' => 'attendance', 'label' => 'Presensi Siswa', 'icon' => 'fa-clipboard-user'],
-                'nilai' => ['view' => 'scores', 'label' => 'Input Nilai', 'icon' => 'fa-square-poll-vertical'],
-                'piket' => ['view' => 'duties', 'label' => 'Piket Kelas', 'icon' => 'fa-clipboard-check'],
-                'prestasi' => ['view' => 'achievements', 'label' => 'Prestasi Siswa', 'icon' => 'fa-trophy'],
-                'pengaturan' => ['view' => 'profile', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
-            ],
-        ],
-        'siswa' => [
-            'label' => 'Siswa',
-            'pages' => [
-                'home' => ['view' => 'home-siswa', 'label' => 'Dashboard Saya', 'icon' => 'fa-house'],
-                'jadwal-saya' => ['view' => 'student-schedule', 'label' => 'Jadwal Pelajaran', 'icon' => 'fa-calendar-days'],
-                'nilai-saya' => ['view' => 'student-scores', 'label' => 'Nilai Saya', 'icon' => 'fa-square-poll-vertical'],
-                'presensi-saya' => ['view' => 'student-attendance', 'label' => 'Presensi Saya', 'icon' => 'fa-clipboard-user'],
-                'pengumuman-saya' => ['view' => 'student-announcements', 'label' => 'Pengumuman', 'icon' => 'fa-bullhorn'],
-                'piket-saya' => ['view' => 'student-duty', 'label' => 'Piket Kelas', 'icon' => 'fa-clipboard-check'],
-                'prestasi-saya' => ['view' => 'student-achievements', 'label' => 'Prestasi Saya', 'icon' => 'fa-trophy'],
-                'pelanggaran-saya' => ['view' => 'student-violations', 'label' => 'Catatan BK', 'icon' => 'fa-triangle-exclamation'],
-                'pengaturan' => ['view' => 'profile', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
-            ],
-        ],
-    ];
+// 10. Logout menghapus sesi dan kembali ke halaman Login.
+Route::post('/logout', [AuthController::class, 'keluar'])->name('logout');
 
-    abort_unless(isset($rolePages[$role]), 404);
-    $page ??= 'home';
-    abort_unless(isset($rolePages[$role]['pages'][$page]), 404);
+Route::middleware('akun')->group(function () {
+    // 7. Guru dengan beberapa peran memilih / berpindah peran aktif.
+    Route::get('/pilih-peran', [PeranController::class, 'pilih'])->name('peran.pilih');
+    Route::post('/peran', [PeranController::class, 'simpan'])->name('peran.simpan');
 
-    $pageConfig = $rolePages[$role]['pages'][$page];
+    // 8. Dashboard dan menu sesuai peran. Semua pengguna: dashboard & profil.
+    Route::get('/beranda', BerandaController::class)->name('beranda');
+    Route::get('/pengaturan', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/pengaturan', [ProfilController::class, 'update'])->name('profil.update');
 
-    return view('learnedc.pages.'.$pageConfig['view'], [
-        'roleKey' => $role,
-        'roleLabel' => $rolePages[$role]['label'],
-        'pageKey' => $page,
-        'pageTitle' => $pageConfig['label'],
-        'pageIcon' => $pageConfig['icon'],
-        'pageStyle' => $pageConfig['view'],
-        'menuItems' => $rolePages[$role]['pages'],
-    ]);
-})->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->name('learnedc.page');
+    // Halaman yang dipakai lebih dari satu peran (isi disesuaikan di controller).
+    Route::get('/kelas', [KelasController::class, 'index'])->middleware('peran:Admin Utama,Wali Kelas')->name('kelas.index');
+    Route::get('/jadwal', [JadwalController::class, 'index'])->middleware('peran:Admin Utama,Guru Mapel')->name('jadwal.index');
+    Route::get('/piket', [PiketController::class, 'index'])->middleware('peran:Admin Utama,Guru Mapel,Guru Piket,Wali Kelas')->name('piket.index');
+
+    // 9. Admin Utama: tambah / edit / hapus data master (validasi input + hak akses).
+    Route::middleware('peran:Admin Utama')->group(function () {
+        Route::resource('guru', GuruController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['guru' => 'id']);
+        Route::resource('siswa', SiswaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['siswa' => 'id']);
+        Route::resource('kelas', KelasController::class)->only(['store', 'update', 'destroy'])->parameters(['kelas' => 'id']);
+        Route::resource('mapel', MapelController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['mapel' => 'id']);
+        Route::resource('jadwal', JadwalController::class)->only(['store', 'update', 'destroy'])->parameters(['jadwal' => 'id']);
+        Route::resource('piket-guru', PiketGuruController::class)->only(['store', 'update', 'destroy'])->parameters(['piket-guru' => 'id']);
+        Route::resource('pengumuman', PengumumanController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['pengumuman' => 'id']);
+        Route::resource('jenis-pelanggaran', JenisPelanggaranController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['jenis-pelanggaran' => 'id']);
+        Route::resource('tingkat', TingkatController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['tingkat' => 'id']);
+        Route::resource('jurusan', JurusanController::class)->only(['store', 'update', 'destroy'])->parameters(['jurusan' => 'id']);
+    });
+
+    // Guru Mapel & Wali Kelas: presensi dan nilai (dibatasi jadwal/kelas masing-masing).
+    Route::middleware('peran:Guru Mapel,Wali Kelas')->group(function () {
+        Route::resource('presensi', PresensiController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['presensi' => 'id']);
+        Route::resource('nilai', NilaiController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['nilai' => 'id']);
+    });
+
+    // Guru Piket (catatan ketertiban) & Wali Kelas (catatan BK kelas).
+    Route::middleware('peran:Guru Piket,Wali Kelas')->group(function () {
+        Route::resource('pelanggaran', PelanggaranController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['pelanggaran' => 'id']);
+    });
+
+    // Wali Kelas: piket siswa dan prestasi.
+    Route::middleware('peran:Wali Kelas')->group(function () {
+        Route::resource('piket-kelas', PiketKelasController::class)->only(['store', 'update', 'destroy'])->parameters(['piket-kelas' => 'id']);
+        Route::resource('prestasi', PrestasiController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['prestasi' => 'id']);
+    });
+
+    // Siswa: portal baca-saja untuk data miliknya.
+    Route::middleware('peran:Siswa')->prefix('saya')->name('saya.')->controller(PortalSiswaController::class)->group(function () {
+        Route::get('jadwal', 'jadwal')->name('jadwal');
+        Route::get('nilai', 'nilai')->name('nilai');
+        Route::get('presensi', 'presensi')->name('presensi');
+        Route::get('pengumuman', 'pengumuman')->name('pengumuman');
+        Route::get('piket', 'piket')->name('piket');
+        Route::get('prestasi', 'prestasi')->name('prestasi');
+        Route::get('bk', 'bk')->name('bk');
+    });
+});
