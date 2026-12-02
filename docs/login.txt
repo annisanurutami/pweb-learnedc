@@ -1,0 +1,8 @@
+login 
+
+usn   pw
+kelompok	1234567890 (admin)
+Riogy		1234567890 (walas + guru mapel)
+sarah		1234567890 (guru piket)
+runa		1234567890 (siswa)
+ 
