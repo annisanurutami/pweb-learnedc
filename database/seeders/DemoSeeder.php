@@ -45,15 +45,6 @@ class DemoSeeder extends Seeder
             ['guru_id' => 42, 'nip' => '199812142022032009', 'nama_guru' => 'Purwanto', 'username' => 'pur', 'password' => '$2y$12$beonBX/999GHOojS8pIPx.yolWyZNsydvcEAFaWod91JMaFACbkge', 'email' => 'pur@example.com', 'no_hp' => '0896-5432-1098'],
         ]);
 
-        DB::table('guru_peran')->insert([
-            ['guru_id' => 37, 'peran' => 'Guru Mapel'],
-            ['guru_id' => 38, 'peran' => 'Guru Mapel'],
-            ['guru_id' => 39, 'peran' => 'Guru Mapel'],
-            ['guru_id' => 40, 'peran' => 'Guru Mapel'],
-            ['guru_id' => 41, 'peran' => 'Guru Mapel'],
-            ['guru_id' => 42, 'peran' => 'Guru Mapel'],
-        ]);
-
         DB::table('kelas')->insert([
             ['kelas_id' => 33, 'nama_kelas' => '12 rpl 1', 'tingkat_kelas_id' => 16, 'jurusan_id' => 6, 'wali_kelas_id' => 38],
             ['kelas_id' => 34, 'nama_kelas' => '12 tkj 1', 'tingkat_kelas_id' => 16, 'jurusan_id' => 8, 'wali_kelas_id' => 39],

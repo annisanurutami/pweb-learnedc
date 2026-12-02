@@ -32,6 +32,7 @@ class Menu
             Akun::PIKET => [
                 $beranda,
                 static::item('Jadwal Piket', 'piket.index', 'piket.*', 'fa-clipboard-check'),
+                static::item('Input Piket Siswa Tidak Hadir', 'presensi.index', 'presensi.*', 'fa-clipboard-user'),
                 static::item('Catatan Ketertiban', 'pelanggaran.index', 'pelanggaran.*', 'fa-triangle-exclamation'),
             ],
             Akun::WALI => [

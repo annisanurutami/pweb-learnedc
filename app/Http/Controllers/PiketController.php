@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Guru;
 use App\Models\JadwalPiketGuru;
 use App\Models\JadwalPiketMurid;
+use App\Models\Kelas;
+use App\Models\Siswa;
 use App\Support\Akun;
-use App\Support\Cakupan;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -26,19 +27,28 @@ class PiketController extends Controller
             'piketGuru' => JadwalPiketGuru::with('guru')->urutHari()->get(),
             'saya' => $akun->id(),
             'ubahGuru' => null, 'guru' => collect(),
-            'piketKelas' => collect(), 'siswaKelas' => collect(), 'ubahKelas' => null,
+            'piketKelas' => collect(), 'kelasSiswa' => collect(), 'siswaKelas' => collect(), 'ubahKelas' => null,
         ];
 
         if ($admin) {
-            $data['guru'] = Guru::berperan()->orderBy('nama_guru')->get();
+            $data['guru'] = Guru::orderBy('nama_guru')->get();
             $data['ubahGuru'] = $request->integer('edit_teacher_duty') ? JadwalPiketGuru::find($request->integer('edit_teacher_duty')) : null;
         }
 
-        if ($wali) {
+        if ($admin || $wali) {
             $id = $akun->id();
-            $data['siswaKelas'] = Cakupan::siswaKelasWali($id)->get();
-            $data['piketKelas'] = JadwalPiketMurid::with('siswa.kelas')->urutHari()
-                ->whereHas('siswa.kelas', fn ($k) => $k->where('wali_kelas_id', $id))->get();
+            $kelas = Kelas::with(['tingkat', 'jurusan'])->orderBy('nama_kelas');
+            $piketKelas = JadwalPiketMurid::with('siswa.kelas')->urutHari();
+
+            if (! $admin) {
+                $kelas->where('wali_kelas_id', $id);
+                $piketKelas->whereHas('siswa.kelas', fn ($k) => $k->where('wali_kelas_id', $id));
+            }
+
+            $data['kelasSiswa'] = $kelas->get();
+            $data['siswaKelas'] = Siswa::query()->whereIn('kelas_id', $data['kelasSiswa']->pluck('kelas_id'))
+                ->orderBy('nama_siswa')->get();
+            $data['piketKelas'] = $piketKelas->get();
             $data['ubahKelas'] = $request->integer('edit_class_duty')
                 ? $data['piketKelas']->firstWhere('piket_murid_id', $request->integer('edit_class_duty')) : null;
         }

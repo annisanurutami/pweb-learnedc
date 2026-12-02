@@ -43,7 +43,7 @@ class JadwalController extends Controller
             $data['ubah'] = $request->integer('edit_jadwal') ? JadwalPelajaran::find($request->integer('edit_jadwal')) : null;
             $data['kelas'] = Kelas::with(['tingkat', 'jurusan'])->get()->sortBy(fn ($k) => [$k->tingkat->urutan ?? 0, $k->nama_kelas]);
             $data['mapel'] = MataPelajaran::with(['tingkat', 'jurusan'])->orderBy('nama_mapel')->get();
-            $data['guru'] = Guru::guruMapel()->orderBy('nama_guru')->get();
+            $data['guru'] = Guru::orderBy('nama_guru')->get();
         }
 
         return view('modul.jadwal', $data);
@@ -83,7 +83,7 @@ class JadwalController extends Controller
             'kelas_id' => ['required', 'exists:kelas,kelas_id'],
             'mapel_id' => ['required', 'exists:mata_pelajaran,mapel_id'],
             'guru_id' => ['required', 'exists:guru,guru_id'],
-            'hari' => ['required', 'in:' . implode(',', JadwalPelajaran::HARI)],
+            'hari' => ['required', 'in:'.implode(',', JadwalPelajaran::HARI)],
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
         ], [
@@ -95,10 +95,6 @@ class JadwalController extends Controller
             'jam_selesai.required' => 'Jam selesai wajib diisi.',
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
-
-        if (! DB::table('guru_peran')->where('guru_id', $data['guru_id'])->where('peran', 'Guru Mapel')->exists()) {
-            throw new GagalProses('Guru pada jadwal harus memiliki peran Guru Mapel.', 'save_lesson');
-        }
 
         $kelas = Kelas::findOrFail($data['kelas_id']);
         if (! DB::table('mapel_tingkat_kelas')->where('mapel_id', $data['mapel_id'])->where('tingkat_kelas_id', $kelas->tingkat_kelas_id)->exists()) {

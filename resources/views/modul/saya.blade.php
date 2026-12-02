@@ -29,8 +29,8 @@
                     @foreach($baris as $r)<tr><td>{{ $r->mapel->nama_mapel }}</td><td>{{ $r->nilai_tugas }}</td><td>{{ $r->nilai_uts }}</td><td>{{ $r->nilai_uas }}</td></tr>@endforeach
                 </x-tabel>
             @elseif($halaman === 'presensi')
-                <x-tabel :kepala="['Tanggal', 'Mata pelajaran', 'Status']" :jumlah="$baris->count()">
-                    @foreach($baris as $r)<tr><td>{{ $r->tanggal }}</td><td>{{ $r->jadwal->mapel->nama_mapel ?? '—' }}</td><td>{{ $r->status }}</td></tr>@endforeach
+                <x-tabel :kepala="['Tanggal', 'Keterangan', 'Status', 'Persetujuan']" :jumlah="$baris->count()">
+                    @foreach($baris as $r)<tr><td>{{ $r->tanggal }}</td><td>{{ $r->jadwal->mapel->nama_mapel ?? '—' }}</td><td>{{ $r->status }}</td><td>{{ $r->status_persetujuan }}</td></tr>@endforeach
                 </x-tabel>
             @elseif($halaman === 'prestasi')
                 <x-tabel :kepala="['Prestasi', 'Tingkat', 'Tanggal']" :jumlah="$baris->count()">

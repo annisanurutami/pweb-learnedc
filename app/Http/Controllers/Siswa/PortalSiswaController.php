@@ -42,7 +42,7 @@ class PortalSiswaController extends Controller
 
     public function presensi(): View
     {
-        $baris = PresensiSiswa::with('jadwal.mapel')->where('siswa_id', $this->akun->id())->orderByDesc('tanggal')->get();
+        $baris = PresensiSiswa::with(['kelas', 'jadwal.mapel'])->where('siswa_id', $this->akun->id())->orderByDesc('tanggal')->get();
 
         return view('modul.saya', ['halaman' => 'presensi', 'judul' => 'Riwayat Presensi', 'baris' => $baris]);
     }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Exceptions\GagalProses;
 use App\Http\Controllers\Concerns\Notifikasi;
 use App\Http\Controllers\Controller;
-use App\Models\Guru;
 use App\Models\JadwalPelajaran;
 use App\Models\JadwalPiketGuru;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +41,7 @@ class PiketGuruController extends Controller
     {
         $data = $request->validate([
             'guru_id' => ['required', 'exists:guru,guru_id'],
-            'hari' => ['required', 'in:' . implode(',', JadwalPelajaran::HARI)],
+            'hari' => ['required', 'in:'.implode(',', JadwalPelajaran::HARI)],
             'lokasi_piket' => ['nullable', 'string', 'max:50'],
         ], [
             'guru_id.required' => 'Guru atau hari piket tidak valid.',
@@ -50,10 +49,6 @@ class PiketGuruController extends Controller
             'hari.required' => 'Guru atau hari piket tidak valid.',
             'hari.in' => 'Guru atau hari piket tidak valid.',
         ]);
-
-        if (! Guru::berperan()->whereKey($data['guru_id'])->exists()) {
-            throw new GagalProses('Pilih guru yang terdaftar sebagai guru atau wali kelas.', 'save_teacher_duty');
-        }
 
         return $data;
     }

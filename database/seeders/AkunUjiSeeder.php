@@ -46,9 +46,9 @@ class AkunUjiSeeder extends Seeder
 
         Admin::create(['nama_admin' => 'Admin Uji', 'username' => 'admin', 'email' => 'admin@contoh.test', 'password' => self::PASSWORD]);
 
-        $mapel = $this->guru('198001010001', 'Budi Guru Mapel', 'guru.mapel', ['Guru Mapel']);
-        $piket = $this->guru('198001010002', 'Sari Guru Piket', 'guru.piket', ['Guru Piket']);
-        $wali = $this->guru('198001010003', 'Dewi Wali Kelas', 'wali.kelas', ['Guru Mapel']); // + Wali Kelas => 2 peran
+        $mapel = $this->guru('198001010001', 'Budi Guru Mapel', 'guru.mapel');
+        $piket = $this->guru('198001010002', 'Sari Guru Piket', 'guru.piket');
+        $wali = $this->guru('198001010003', 'Dewi Wali Kelas', 'wali.kelas');
 
         $kelas = Kelas::create([
             'nama_kelas' => '12 RPL 1', 'tingkat_kelas_id' => $tingkat->tingkat_kelas_id,
@@ -95,12 +95,9 @@ class AkunUjiSeeder extends Seeder
         Pengumuman::create(['judul' => 'Rapat guru', 'isi_pengumuman' => 'Pengumuman khusus guru; tidak tampil untuk siswa.', 'audiens' => 'Guru', 'admin_id' => $admin->admin_id, 'tanggal_post' => now()]);
     }
 
-    private function guru(string $nip, string $nama, string $username, array $peran): Guru
+    private function guru(string $nip, string $nama, string $username): Guru
     {
-        $guru = Guru::create(['nip' => $nip, 'nama_guru' => $nama, 'username' => $username, 'password' => self::PASSWORD, 'email' => $username . '@contoh.test']);
-        $guru->simpanPeran($peran);
-
-        return $guru;
+        return Guru::create(['nip' => $nip, 'nama_guru' => $nama, 'username' => $username, 'password' => self::PASSWORD, 'email' => $username.'@contoh.test']);
     }
 
     private function siswa(string $nisn, string $nama, string $username, string $jk, Kelas $kelas, TahunAjaran $ta): Siswa

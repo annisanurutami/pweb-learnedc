@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Admin;
 use App\Models\Guru;
+use App\Models\JadwalPelajaran;
 use App\Models\Jurusan;
 use App\Models\Kelas;
+use App\Models\MataPelajaran;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Models\TingkatKelas;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -73,16 +76,54 @@ class AlurSistemTest extends TestCase
     {
         $tingkat = TingkatKelas::create(['nama_tingkat' => '12', 'urutan' => 1]);
         $guru = Guru::create(['nip' => '1985', 'nama_guru' => 'Bu Guru', 'username' => 'buguru', 'password' => 'password-panjang-1']);
-        $guru->simpanPeran(['Guru Mapel']);
-        Kelas::create(['nama_kelas' => '12 A', 'tingkat_kelas_id' => $tingkat->tingkat_kelas_id, 'wali_kelas_id' => $guru->guru_id]);
+        $kelas = Kelas::create(['nama_kelas' => '12 A', 'tingkat_kelas_id' => $tingkat->tingkat_kelas_id, 'wali_kelas_id' => $guru->guru_id]);
+        $mapel = MataPelajaran::create(['kode_mapel' => 'UJI123456', 'nama_mapel' => 'Pemrograman']);
+        $mapel->tingkat()->sync([$tingkat->tingkat_kelas_id]);
+        $tahunAjaran = TahunAjaran::aktif();
+        JadwalPelajaran::create([
+            'kelas_id' => $kelas->kelas_id, 'mapel_id' => $mapel->mapel_id, 'guru_id' => $guru->guru_id,
+            'tahun_ajaran_id' => $tahunAjaran->tahun_ajaran_id, 'hari' => 'Senin', 'jam_mulai' => '07:00', 'jam_selesai' => '08:00',
+        ]);
 
         $this->post('/login', ['username' => '1985', 'password' => 'password-panjang-1'])->assertRedirect(route('beranda'));
         $this->get('/beranda')->assertRedirect(route('peran.pilih'));
 
         $this->post('/peran', ['active_role' => 'Wali Kelas'])->assertRedirect(route('beranda'));
-        $this->get('/beranda')->assertOk();
+        $this->get('/beranda')->assertOk()->assertSee('Wali Kelas')->assertSee('Data Kelas');
         $this->get('/prestasi')->assertOk();       // Wali Kelas boleh
         $this->get('/guru')->assertForbidden();    // bukan Admin Utama
+
+        $this->post('/peran', ['active_role' => 'Guru Mapel'])->assertRedirect(route('beranda'));
+        $this->get('/beranda')->assertOk()->assertSee('Guru Mata Pelajaran')->assertSee('Jadwal Mengajar');
+        $this->get('/jadwal')->assertOk();
+        $this->get('/kelas')->assertForbidden();
+        $this->get('/presensi')->assertOk()->assertDontSee('Input Absensi Siswa Tidak Hadir');
+        $this->post('/presensi', [])->assertForbidden();
+
+        $this->post('/peran', ['active_role' => 'Wali Kelas'])->assertRedirect(route('beranda'));
+        $this->get('/beranda')->assertOk()->assertSee('Wali Kelas');
+        $this->get('/presensi')->assertOk()->assertSee('Input Absensi Siswa Tidak Hadir');
+    }
+
+    public function test_single_role_account_does_not_render_role_switcher(): void
+    {
+        $guru = Guru::create([
+            'nip' => '1985002',
+            'nama_guru' => 'Wali Saja',
+            'username' => 'wali.saja',
+            'password' => 'password-panjang-1',
+        ]);
+        $tingkat = TingkatKelas::create(['nama_tingkat' => '10', 'urutan' => 1]);
+        Kelas::create([
+            'nama_kelas' => '10 B',
+            'tingkat_kelas_id' => $tingkat->tingkat_kelas_id,
+            'wali_kelas_id' => $guru->guru_id,
+        ]);
+        $this->actingAs($guru, 'guru')->withSession(['peran_aktif' => 'Wali Kelas']);
+
+        $this->get('/beranda')
+            ->assertOk()
+            ->assertDontSee('Ganti akun/peran');
     }
 
     public function test_siswa_login_dengan_nisn_dan_tidak_boleh_membuka_menu_lain(): void
@@ -102,7 +143,7 @@ class AlurSistemTest extends TestCase
         $this->post('/guru', ['nip' => '777', 'nama_guru' => 'Pak Baru', 'username' => 'pakbaru', 'password' => 'password-panjang-1'])
             ->assertRedirect(route('guru.index'));
         $this->assertDatabaseHas('guru', ['nip' => '777']);
-        $this->assertDatabaseHas('guru_peran', ['peran' => 'Guru Mapel']);
+        $this->assertDatabaseMissing('guru_peran', ['peran' => 'Guru Mapel']);
 
         $this->post('/logout')->assertRedirect(route('login'));
         $this->get('/guru')->assertRedirect(route('login'));

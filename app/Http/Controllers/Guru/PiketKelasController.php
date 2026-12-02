@@ -7,8 +7,9 @@ use App\Http\Controllers\Concerns\Notifikasi;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPelajaran;
 use App\Models\JadwalPiketMurid;
+use App\Models\Kelas;
+use App\Models\Siswa;
 use App\Support\Akun;
-use App\Support\Cakupan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -42,24 +43,40 @@ class PiketKelasController extends Controller
 
     private function milikKelas(Akun $akun, int $id, string $aksi): JadwalPiketMurid
     {
-        return JadwalPiketMurid::whereHas('siswa.kelas', fn ($k) => $k->where('wali_kelas_id', $akun->id()))->find($id)
+        $query = JadwalPiketMurid::query();
+        if (! $akun->adalah(Akun::ADMIN)) {
+            $query->whereHas('siswa.kelas', fn ($k) => $k->where('wali_kelas_id', $akun->id()));
+        }
+
+        return $query->find($id)
             ?? throw new GagalProses('Jadwal piket bukan milik kelas yang Anda walikan.', $aksi);
     }
 
     private function validasi(Request $request, Akun $akun, ?int $id = null): array
     {
         $data = $request->validate([
+            'kelas_id' => ['required', 'integer'],
             'siswa_id' => ['required', 'integer'],
-            'hari' => ['required', 'in:' . implode(',', JadwalPelajaran::HARI)],
+            'hari' => ['required', 'in:'.implode(',', JadwalPelajaran::HARI)],
         ], [
-            'siswa_id.required' => 'Pilih siswa dan hari piket yang valid.',
-            'hari.required' => 'Pilih siswa dan hari piket yang valid.',
+            'kelas_id.required' => 'Pilih kelas, siswa, dan hari piket yang valid.',
+            'siswa_id.required' => 'Pilih kelas, siswa, dan hari piket yang valid.',
+            'hari.required' => 'Pilih kelas, siswa, dan hari piket yang valid.',
             'hari.in' => 'Pilih siswa dan hari piket yang valid.',
         ]);
 
-        if (! Cakupan::siswaKelasWali($akun->id())->whereKey($data['siswa_id'])->exists()) {
-            throw new GagalProses('Siswa bukan anggota kelas yang Anda walikan.', 'save_class_duty');
+        $kelas = Kelas::query()->whereKey($data['kelas_id']);
+        if (! $akun->adalah(Akun::ADMIN)) {
+            $kelas->where('wali_kelas_id', $akun->id());
         }
+        if (! $kelas->exists()) {
+            throw new GagalProses('Kelas bukan data yang dapat Anda kelola.', 'save_class_duty');
+        }
+
+        if (! Siswa::where('siswa_id', $data['siswa_id'])->where('kelas_id', $data['kelas_id'])->exists()) {
+            throw new GagalProses('Siswa bukan anggota kelas yang dipilih.', 'save_class_duty');
+        }
+
         $ganda = JadwalPiketMurid::where('siswa_id', $data['siswa_id'])->where('hari', $data['hari']);
         if ($id) {
             $ganda->where('piket_murid_id', '<>', $id);
@@ -68,6 +85,6 @@ class PiketKelasController extends Controller
             throw new GagalProses('Siswa sudah memiliki jadwal piket pada hari tersebut.', 'save_class_duty');
         }
 
-        return $data;
+        return ['siswa_id' => $data['siswa_id'], 'hari' => $data['hari']];
     }
 }

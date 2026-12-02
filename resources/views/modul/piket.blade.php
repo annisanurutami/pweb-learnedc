@@ -31,14 +31,18 @@
             @endforeach
         </x-tabel>
     </section>
-    @if($wali)
+    @if($admin || $wali)
         <section class="panel">
-            <div class="panel-heading"><h2>{{ $ubahKelas ? 'Edit Jadwal Piket Kelas' : 'Atur Jadwal Piket Kelas' }}</h2></div>
+            <div class="panel-heading"><h2>{{ $ubahKelas ? 'Edit Jadwal Piket Siswa' : 'Atur Jadwal Piket Siswa' }}</h2></div>
             @if($siswaKelas->isNotEmpty())
                 <x-form-simpan :url="$ubahKelas ? route('piket-kelas.update', $ubahKelas->piket_murid_id) : route('piket-kelas.store')" aksi="save_class_duty" :ubah="$ubahKelas">
-                    <x-pilihan label="Siswa" name="siswa_id">
+                    <x-pilihan label="Kelas" name="kelas_id" id="piket-kelas">
+                        <option value="">Pilih kelas</option>
+                        @foreach($kelasSiswa as $k)<option value="{{ $k->kelas_id }}" @selected(old('kelas_id', $ubahKelas->siswa->kelas_id ?? null) == $k->kelas_id)>{{ $k->label }}</option>@endforeach
+                    </x-pilihan>
+                    <x-pilihan label="Nama siswa" name="siswa_id" id="piket-siswa">
                         <option value="">Pilih siswa</option>
-                        @foreach($siswaKelas as $s)<option value="{{ $s->siswa_id }}" @selected(old('siswa_id', $ubahKelas->siswa_id ?? null) == $s->siswa_id)>{{ $s->nama_siswa }}</option>@endforeach
+                        @foreach($siswaKelas as $s)<option value="{{ $s->siswa_id }}" data-kelas-id="{{ $s->kelas_id }}" @selected(old('siswa_id', $ubahKelas->siswa_id ?? null) == $s->siswa_id)>{{ $s->nama_siswa }}</option>@endforeach
                     </x-pilihan>
                     <x-pilihan label="Hari" name="hari">
                         <option value="">Pilih hari</option>
@@ -48,11 +52,11 @@
                     @if($ubahKelas)<a class="button outline cancel-button" href="{{ route('piket.index') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Batal edit</a>@endif
                 </x-form-simpan>
             @else
-                <div class="empty-state">Belum ada siswa di kelas yang Anda walikan.</div>
+                <div class="empty-state">{{ $wali ? 'Belum ada siswa di kelas yang Anda walikan.' : 'Belum ada data kelas dan siswa.' }}</div>
             @endif
         </section>
         <section class="panel">
-            <div class="panel-heading"><h2>Jadwal Piket Siswa di Kelas Saya</h2></div>
+            <div class="panel-heading"><h2>{{ $admin ? 'Jadwal Piket Siswa' : 'Jadwal Piket Siswa di Kelas Saya' }}</h2></div>
             <x-tabel :kepala="['Kelas', 'Hari', 'Siswa']" :aksi="true" :jumlah="$piketKelas->count()">
                 @foreach($piketKelas as $p)
                     <tr><td>{{ $p->siswa->kelas->nama_kelas ?? '—' }}</td><td>{{ $p->hari }}</td><td>{{ $p->siswa->nama_siswa }}</td>
@@ -60,5 +64,35 @@
                 @endforeach
             </x-tabel>
         </section>
+        <script>
+            (() => {
+                const kelasPiket = document.getElementById('piket-kelas');
+                const siswaPiket = document.getElementById('piket-siswa');
+
+                if (kelasPiket && siswaPiket) {
+                    const filterSiswa = (reset = false) => {
+                        if (reset) {
+                            siswaPiket.value = '';
+                        }
+
+                        for (const option of siswaPiket.options) {
+                            if (!option.value) {
+                                continue;
+                            }
+
+                            const cocok = option.dataset.kelasId === kelasPiket.value;
+                            option.hidden = !cocok;
+                            option.disabled = !cocok;
+                            if (!cocok && option.selected) {
+                                siswaPiket.value = '';
+                            }
+                        }
+                    };
+
+                    kelasPiket.addEventListener('change', () => filterSiswa(true));
+                    filterSiswa();
+                }
+            })();
+        </script>
     @endif
 @endsection

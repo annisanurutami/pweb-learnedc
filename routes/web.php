@@ -66,9 +66,17 @@ Route::middleware('akun')->group(function () {
         Route::resource('jurusan', JurusanController::class)->only(['store', 'update', 'destroy'])->parameters(['jurusan' => 'id']);
     });
 
-    // Guru Mapel & Wali Kelas: presensi dan nilai (dibatasi jadwal/kelas masing-masing).
+    // Semua guru yang relevan dapat melihat daftar; hanya Piket dan Wali yang dapat mengubah.
+    Route::resource('presensi', PresensiController::class)->only('index')
+        ->parameters(['presensi' => 'id'])
+        ->middleware('peran:Guru Mapel,Guru Piket,Wali Kelas');
+    Route::resource('presensi', PresensiController::class)->only(['store', 'update', 'destroy'])
+        ->parameters(['presensi' => 'id'])
+        ->middleware('peran:Guru Piket,Wali Kelas');
+    Route::post('presensi/{id}/setujui', [PresensiController::class, 'setujui'])->name('presensi.setujui')
+        ->middleware('peran:Wali Kelas');
+
     Route::middleware('peran:Guru Mapel,Wali Kelas')->group(function () {
-        Route::resource('presensi', PresensiController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['presensi' => 'id']);
         Route::resource('nilai', NilaiController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['nilai' => 'id']);
     });
 
@@ -79,9 +87,12 @@ Route::middleware('akun')->group(function () {
 
     // Wali Kelas: piket siswa dan prestasi.
     Route::middleware('peran:Wali Kelas')->group(function () {
-        Route::resource('piket-kelas', PiketKelasController::class)->only(['store', 'update', 'destroy'])->parameters(['piket-kelas' => 'id']);
         Route::resource('prestasi', PrestasiController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['prestasi' => 'id']);
     });
+    Route::resource('piket-kelas', PiketKelasController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->parameters(['piket-kelas' => 'id'])
+        ->middleware('peran:Admin Utama,Wali Kelas');
 
     // Siswa: portal baca-saja untuk data miliknya.
     Route::middleware('peran:Siswa')->prefix('saya')->name('saya.')->controller(PortalSiswaController::class)->group(function () {

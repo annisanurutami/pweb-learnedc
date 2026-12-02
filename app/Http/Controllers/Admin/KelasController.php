@@ -8,10 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Guru;
 use App\Models\Jurusan;
 use App\Models\Kelas;
-use App\Models\NilaiSiswa;
-use App\Models\PelanggaranSiswa;
-use App\Models\PresensiSiswa;
-use App\Models\PrestasiMurid;
 use App\Models\TingkatKelas;
 use App\Support\Akun;
 use Illuminate\Http\RedirectResponse;
@@ -30,18 +26,9 @@ class KelasController extends Controller
         if ($akun->adalah(Akun::WALI)) {
             $kelas = Kelas::with(['tingkat', 'jurusan'])->where('wali_kelas_id', $akun->id())->first();
             $siswa = $kelas ? $kelas->siswa()->orderBy('nama_siswa')->get() : collect();
-            $ids = $siswa->pluck('siswa_id');
-
-            $rata = NilaiSiswa::whereIn('siswa_id', $ids)
-                ->selectRaw('COUNT(*) as jumlah, AVG((nilai_tugas + nilai_uts + nilai_uas) / 3) as rata')->first();
 
             return view('modul.kelas-wali', [
                 'kelas' => $kelas, 'siswa' => $siswa,
-                'presensi' => PresensiSiswa::whereIn('siswa_id', $ids)->count(),
-                'nilaiJumlah' => (int) ($rata->jumlah ?? 0),
-                'nilaiRata' => $rata && $rata->rata !== null ? round((float) $rata->rata, 2) : 0,
-                'poin' => (int) PelanggaranSiswa::whereIn('siswa_id', $ids)->sum('poin'),
-                'prestasi' => PrestasiMurid::whereIn('siswa_id', $ids)->count(),
             ]);
         }
 
